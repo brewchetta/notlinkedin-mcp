@@ -1,0 +1,22 @@
+# Render Blueprint: New > Blueprint > pick this repo. Render prompts for the two `sync: false`
+# secrets; the two `generateValue` ones are created for you (view them in the dashboard
+# under the service's Environment tab).
+services:
+  - type: web
+    name: notlinkedin-mcp
+    runtime: node
+    plan: free # free instances sleep after ~15 min idle; use "starter" to keep it awake
+    buildCommand: npm ci --include=dev && npm run build # tsc is a devDependency
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: SUPABASE_SERVICE_ROLE_KEY # Supabase dashboard > Project Settings > API
+        sync: false
+      - key: ADMIN_PASSCODE # what you type on the sign-in page when connecting claude.ai (12+ chars)
+        sync: false
+      - key: OAUTH_SIGNING_SECRET # signs OAuth tokens; changing it logs every client out
+        generateValue: true
+      - key: MCP_BEARER_TOKEN # static token for Claude Code's --header
+        generateValue: true
